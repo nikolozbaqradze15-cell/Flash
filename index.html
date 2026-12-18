@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flash Light</title>
+<style>
+body {
+  background: #10101c;
+  color: white;
+  font-family: Arial;
+  text-align: center;
+  padding-top: 100px;
+}
+h1 { color: #00d9ff; }
+button {
+  background: #00bfff;
+  color: white;
+  border: none;
+  padding: 22px 45px;
+  border-radius: 18px;
+  font-size: 22px;
+  margin: 20px;
+}
+</style>
+</head>
+<body>
+
+<h1>🔦 FLASH LIGHT</h1>
+<p id="status">გამორთულია</p>
+<button onclick="toggleFlash()">ჩართვა / გამორთვა</button>
+
+<script>
+let stream;
+let track;
+let running = false;
+let timer;
+
+async function toggleFlash() {
+  if (running) {
+    clearInterval(timer);
+    await track.applyConstraints({
+      advanced: [{torch: false}]
+    });
+    stream.getTracks().forEach(t => t.stop());
+    running = false;
+    document.getElementById("status").innerText = "გამორთულია";
+    return;
+  }
+
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: {facingMode: "environment"}
+    });
+
+    track = stream.getVideoTracks()[0];
+
+    if (!track.getCapabilities().torch) {
+      alert("ეს ბრაუზერი ფანარს არ უჭერს მხარს");
+      stream.getTracks().forEach(t => t.stop());
+      return;
+    }
+
+    running = true;
+    let on = false;
+
+    timer = setInterval(async () => {
+      on = !on;
+      await track.applyConstraints({
+        advanced: [{torch: on}]
+      });
+    }, 700);
+
+    document.getElementById("status").innerText = "ციმციმებს 🔦";
+
+  } catch(e) {
+    alert("კამერის გამოყენების ნებართვა საჭიროა");
+  }
+}
+</script>
+</body>
+</html>
