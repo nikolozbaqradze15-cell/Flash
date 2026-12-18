@@ -78,6 +78,24 @@ async function toggleFlash() {
     alert("კამერის გამოყენების ნებართვა საჭიროა");
   }
 }
+let speed = 700;
+
+function changeSpeed(value) {
+  speed = Number(value);
+  document.getElementById("speedValue").innerText =
+    speed + " ms";
+
+  if (running) {
+    clearInterval(timer);
+    timer = setInterval(async () => {
+      on = !on;
+      await track.applyConstraints({
+        advanced: [{torch: on}]
+      });
+    }, speed);
+  }
+}
+
 </script>
 </body>
 </html>
