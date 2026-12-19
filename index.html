@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="ka">
 <head>
@@ -6,24 +7,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FLASH LIGHT</title>
 <style>
+* { box-sizing:border-box; }
 body {
-  background: #10101c;
-  color: white;
-  font-family: Arial;
-  text-align: center;
-  padding: 70px 20px;
+  margin:0;
+  min-height:100vh;
+  background:linear-gradient(160deg,#10101c,#171d32);
+  color:white;
+  font-family:Arial,sans-serif;
+  text-align:center;
+  padding:75px 22px;
 }
-h1 { color: #00d9ff; }
+h1 { color:#00d9ff; font-size:34px; }
+.panel {
+  margin-top:35px;
+  padding:25px 18px;
+  background:#20283b;
+  border-radius:25px;
+}
 button {
-  background: #00bfff;
-  color: white;
-  border: none;
-  padding: 20px 35px;
-  border-radius: 18px;
-  font-size: 20px;
-  margin: 20px;
+  width:100%;
+  background:#00bfff;
+  color:white;
+  border:0;
+  padding:23px;
+  border-radius:18px;
+  font-size:22px;
+  font-weight:bold;
 }
-input { width: 90%; accent-color: #00d9ff; }
+input {
+  width:100%;
+  margin:25px 0;
+  accent-color:#00d9ff;
+}
+.value {
+  font-size:30px;
+  color:#00d9ff;
+  font-weight:bold;
+}
 </style>
 </head>
 <body>
@@ -31,94 +51,80 @@ input { width: 90%; accent-color: #00d9ff; }
 <h1>🔦 FLASH LIGHT</h1>
 <p id="status">გამორთულია</p>
 
+<div class="panel">
 <button onclick="toggleFlash()">ჩართვა / გამორთვა</button>
 
 <h3>⚡ ციმციმის სიჩქარე</h3>
+<div class="value" id="value">700 ms</div>
 <input type="range" id="speed"
 min="400" max="1000" step="50" value="700">
-
-<p id="speedValue">700 ms</p>
+<p>ნელი ← → სწრაფი</p>
+</div>
 
 <script>
-let stream;
-let track;
-let running = false;
-let timer;
-let on = false;
-let speed = 700;
-let busy = false;
+let stream, track, timer;
+let running=false, on=false, busy=false;
+let speed=700;
 
-document.getElementById("speed").oninput = function() {
-  speed = Number(this.value);
-  document.getElementById("speedValue").innerText =
-    speed + " ms";
-  if (running) startBlink();
+document.getElementById("speed").oninput=function(){
+  speed=Number(this.value);
+  document.getElementById("value").innerText=speed+" ms";
+  if(running) startBlink();
 };
 
-function startBlink() {
+function startBlink(){
   clearInterval(timer);
-  timer = setInterval(async () => {
-    if (!running || busy) return;
-    busy = true;
-    try {
-      on = !on;
+  timer=setInterval(async()=>{
+    if(!running || busy)return;
+    busy=true;
+    try{
+      on=!on;
       await track.applyConstraints({
-        advanced: [{torch: on}]
+        advanced:[{torch:on}]
       });
-    } catch(e) {
-      stopFlash();
+    }catch(e){
+      await stopFlash();
     }
-    busy = false;
-  }, speed);
+    busy=false;
+  },speed);
 }
 
-async function toggleFlash() {
-  if (running) {
-    stopFlash();
+async function toggleFlash(){
+  if(running){
+    await stopFlash();
     return;
   }
-
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      video: {facingMode: "environment"}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:"environment"}
     });
+    track=stream.getVideoTracks()[0];
 
-    track = stream.getVideoTracks()[0];
-
-    if (!track.getCapabilities().torch) {
+    if(!track.getCapabilities().torch){
       alert("ფანარი არ არის მხარდაჭერილი");
-      stream.getTracks().forEach(t => t.stop());
+      stream.getTracks().forEach(t=>t.stop());
       return;
     }
 
-    running = true;
-    on = false;
-    document.getElementById("status").innerText =
-      "ციმციმებს 🔦";
-
+    running=true;
+    on=false;
+    document.getElementById("status").innerText="ჩართულია 🔦";
     startBlink();
-
-  } catch(e) {
+  }catch(e){
     alert("კამერის ნებართვა საჭიროა");
   }
 }
 
-async function stopFlash() {
-  running = false;
+async function stopFlash(){
+  running=false;
   clearInterval(timer);
-
-  try {
+  try{
     await track.applyConstraints({
-      advanced: [{torch: false}]
+      advanced:[{torch:false}]
     });
-  } catch(e) {}
-
-  if (stream) {
-    stream.getTracks().forEach(t => t.stop());
-  }
-
-  document.getElementById("status").innerText =
-    "გამორთულია";
+  }catch(e){}
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  document.getElementById("status").innerText="გამორთულია";
 }
 </script>
 </body>
